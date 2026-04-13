@@ -1290,6 +1290,10 @@ def main(infile, outfile):
     # check end of stream
     if read_int(infile) == SpecialLengths.END_OF_STREAM:
         write_int(SpecialLengths.END_OF_STREAM, outfile)
+        # Flush the output stream to ensure END_OF_STREAM is sent to the JVM
+        # before the process exits. Without an explicit flush, buffered data
+        # may be lost on some platforms (e.g. Windows) when the process exits.
+        outfile.flush()
     else:
         # write a different value to tell JVM to not reuse this worker
         write_int(SpecialLengths.END_OF_DATA_SECTION, outfile)
